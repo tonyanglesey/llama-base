@@ -33,6 +33,7 @@ if (missing.length) {
 const localPort = env.PG_PORT ?? "5433";
 const remoteHost = env.SSH_REMOTE_HOST ?? "localhost";
 const remotePort = env.SSH_REMOTE_PORT ?? "5432";
+const remote = env.SSH_REMOTE_SOCKET || `${remoteHost}:${remotePort}`;
 const sshPort = env.SSH_PORT ?? "22";
 const key = String(env.SSH_KEY ?? "").replace(/^~(?=\/)/, homedir());
 
@@ -41,7 +42,7 @@ const args = [
   "-p",
   sshPort,
   "-L",
-  `${localPort}:${remoteHost}:${remotePort}`,
+  `127.0.0.1:${localPort}:${remote}`,
   "-o",
   "ExitOnForwardFailure=yes",
   "-o",
@@ -55,7 +56,7 @@ if (key) args.push("-i", key);
 args.push(`${env.SSH_USER}@${env.SSH_HOST}`);
 
 console.log(
-  `tunnel: 127.0.0.1:${localPort} -> ${env.SSH_USER}@${env.SSH_HOST}:${sshPort} -> ${remoteHost}:${remotePort}`
+  `tunnel: 127.0.0.1:${localPort} -> ${env.SSH_USER}@${env.SSH_HOST}:${sshPort} -> ${remote}`
 );
 
 const child = spawn("ssh", args, { stdio: "inherit" });
